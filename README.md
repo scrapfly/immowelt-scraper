@@ -9,7 +9,7 @@
 
 Use `scrape_search` with a filtered results URL. Select the properties to compare and pass their URLs to `scrape_properties`.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-immowelt-de-real-estate-properties) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/immowelt-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-immowelt-de-real-estate-properties) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/immowelt-scraper.md)
 
 ## Choose a function
 
@@ -32,6 +32,80 @@ poetry run python run.py scrape_search '{"url": "URL", "max_scrape_pages": 1}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_search`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "brand": {"type": ["string", "null"]},
+      "id": {"type": "string"},
+      "status": {"type": ["string", "null"]},
+      "location": {
+        "type": ["object", "null"],
+        "properties": {
+          "address": {
+            "type": ["object", "null"],
+            "properties": {
+              "country": {"type": ["string", "null"]},
+              "city": {"type": ["string", "null"]},
+              "zipCode": {"type": ["string", "null"]}
+            }
+          }
+        }
+      },
+      "hardFacts": {
+        "type": ["object", "null"],
+        "properties": {"title": {"type": ["string", "null"]}}
+      },
+      "mainDescription": {
+        "type": ["object", "null"],
+        "properties": {"headline": {"type": ["string", "null"]}}
+      },
+      "url": {"type": "string"}
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_properties</code> · brand, id, title, sections</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "brand": {"type": ["string", "null"]},
+      "id": {"type": "string"},
+      "title": {"type": "string"},
+      "sections": {
+        "type": ["object", "null"],
+        "properties": {
+          "location": {
+            "type": ["object", "null"],
+            "properties": {"address": {"type": ["object", "null"]}}
+          },
+          "features": {
+            "type": ["object", "null"],
+            "properties": {"preview": {"type": ["array", "null"]}}
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
